@@ -25,9 +25,9 @@ const EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".css", ".mjs"];
 /** Mirrors SECTION_ENVIRONMENTS in lib/worlds/environments.ts. */
 const PLATES = [
   "hidden-leaf-village.jpg",
-  "valley-of-the-end-wide.png",
-  "skills-training-grounds-cinematic.png",
-  "mission-hq-cinematic-v3.png",
+  "valley-of-the-end-wide.webp",
+  "skills-training-grounds-cinematic.webp",
+  "mission-hq-cinematic-v3.webp",
   "career-archive-chamber-v3.webp",
 ];
 

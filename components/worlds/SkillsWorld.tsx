@@ -55,7 +55,7 @@ export default function SkillsWorld({ revealed = true }: SkillsWorldProps) {
       aria-hidden="true"
       data-skills-world
       data-world-asset={ASSET}
-      className={`pointer-events-none absolute inset-0 overflow-clip bg-[#0a120d] ${revealed ? "opacity-100" : "opacity-0"} transition-opacity duration-700 ease-out`}
+      className={`pointer-events-none absolute inset-0 overflow-clip bg-[#0a120d] ${revealed ? "opacity-100" : "opacity-0"} transition-opacity duration-75 ease-out`}
     >
       {/* Sticky band: the environment holds still while the records scroll
           over it, and it covers every pixel of the section (no tail strip). */}

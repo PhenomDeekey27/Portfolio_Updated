@@ -67,7 +67,7 @@ export default function ValleyOfTheEnd({
       aria-hidden="true"
       data-valley-world
       data-world-asset={ASSET}
-      className={`pointer-events-none absolute inset-0 overflow-clip bg-[#07111F] ${revealed ? "opacity-100" : "opacity-0"} transition-opacity duration-700 ease-out`}
+      className={`pointer-events-none absolute inset-0 overflow-clip bg-[#07111F] ${revealed ? "opacity-100" : "opacity-0"} transition-opacity duration-75 ease-out`}
     >
       {/* Sticky image band — tracks the viewport so the valley stays in
           frame for the whole section without cropping the statues.

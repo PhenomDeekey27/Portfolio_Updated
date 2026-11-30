@@ -428,9 +428,16 @@ export function TeleportationController({
   const sectionPhase = useCallback(
     (id: string): SectionRevealPhase => {
       if (COVER_PHASES.has(state)) {
-        // While covered: the outgoing section stays fully visible underneath
-        // (never blank), the destination waits.
-        return transition.destination === id ? "pending" : "content";
+        // While the veil rises, the outgoing section stays fully visible
+        // underneath and the destination waits. At TELEPORT_FLASH the screen is
+        // fully covered and the scroll snap has landed, so the destination
+        // environment is allowed to paint right before WORLD_SWITCH opens the
+        // veil — otherwise the unveil reveals the page background instead of
+        // the world it is unveiling.
+        if (transition.destination === id) {
+          return state === "TELEPORT_FLASH" ? "world" : "pending";
+        }
+        return "content";
       }
       if (state === "WORLD_SWITCH") {
         return transition.destination === id ? "world" : "content";

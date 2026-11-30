@@ -4,7 +4,7 @@
 // here so the controller can never drift back to the wrong effect (for example
 // reusing the kunai for Missions ⇄ Experience).
 //
-//   Home    ⇄ About        Flying Raijin / Kunai
+//   Home    ⇄ About        Shinobi Chronicle Map Reveal (parchment + ink)
 //   About   ⇄ Skills       Nature Chakra Awakening / golden leaves
 //   Skills  ⇄ Missions     Jutsu / Rasengan
 //   Missions ⇄ Experience  Shinobi Chronicle Map Reveal
@@ -31,8 +31,11 @@ interface RouteIdentity {
 }
 
 const ROUTE_IDENTITY: Record<string, RouteIdentity> = {
-  "home|about": { kind: "raijin", label: "Flying Raijin" },
-  "about|home": { kind: "raijin", label: "Flying Raijin" },
+  // The Flying Raijin kunai is no longer used on this boundary: the portfolio
+  // opens with the same parchment mission-map identity that carries the
+  // Missions archive, so the first move already belongs to the shinobi world.
+  "home|about": { kind: "shinobi-map", label: "Shinobi Chronicle Map" },
+  "about|home": { kind: "shinobi-map", label: "Shinobi Chronicle Map" },
 
   "about|skills": { kind: "nature-chakra", label: "Nature Chakra Awakening" },
   "skills|about": { kind: "nature-chakra", label: "Nature Chakra Awakening" },
@@ -60,8 +63,8 @@ const FALLBACK: RouteIdentity = { kind: "raijin", label: "Flying Raijin" };
  * animation still belongs to the section the visitor is entering.
  */
 const DESTINATION_IDENTITY: Record<string, RouteIdentity> = {
-  home: { kind: "raijin", label: "Flying Raijin" },
-  about: { kind: "raijin", label: "Flying Raijin" },
+  home: { kind: "shinobi-map", label: "Shinobi Chronicle Map" },
+  about: { kind: "shinobi-map", label: "Shinobi Chronicle Map" },
   skills: { kind: "nature-chakra", label: "Nature Chakra Awakening" },
   missions: { kind: "rasengan", label: "Jutsu / Rasengan" },
   experience: { kind: "shinobi-map", label: "Shinobi Chronicle Map" },

@@ -139,14 +139,19 @@ html.lenis body {
   transform: translateY(0);
 }
 
-/* Film grain atmosphere */
+/* Film grain atmosphere.
+   PHASE 7.1 — no compositing layer: the grain used `mix-blend-mode: overlay`,
+   which promotes the whole page into the slow blend path for the life of the
+   page (and re-mixes every scroll frame). A full-screen noise layer at 0.035
+   opacity is visually indistinguishable from plain alpha, and plain alpha
+   composites into the normal raster path — so the blend layer is dropped and
+   the page keeps one cheap composited layer while scrolling. */
 .grain {
   position: fixed;
   inset: 0;
   z-index: 80;
   pointer-events: none;
   opacity: 0.035;
-  mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.6'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 256px 256px;
@@ -254,13 +259,12 @@ html.lenis body {
   to { transform: translate3d(-0.9%, 0.6%, 0); }
 }
 
+/* The 70s drift moves the full-section valley plate by 0.9% — imperceptible,
+   but it keeps a full-section compositor layer alive for the whole session.
+   Settled frame instead. */
 .about-drift {
-  animation: aboutDrift 70s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about-drift { animation: none; }
+  animation: none;
+  will-change: auto;
 }
 
 @keyframes valleyDrift {
@@ -273,13 +277,15 @@ html.lenis body {
   50% { transform: translate3d(2%, -1%, 0); opacity: 0.75; }
 }
 
+/* Two 1430x805 mist plates drifting on a 24s loop: a 2% move that reads as a
+   static haze, at the price of two permanently composited full-section
+   layers. Settled frame instead. */
 .valley-mist {
-  animation: valleyMist 24s ease-in-out infinite;
-  will-change: transform, opacity;
+  animation: none;
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .valley-mist { animation: none; }
   .valley-particles { display: none; }
 }
 
@@ -306,9 +312,9 @@ html.lenis body {
 /* Identity tints (each route keeps its own palette on the shared veil). */
 .world-veil-raijin {
   background:
-    radial-gradient(ellipse at 22% 14%, rgba(103, 232, 249, 0.14) 0%, rgba(34, 211, 238, 0.04) 38%, transparent 66%),
-    radial-gradient(ellipse at 76% 84%, rgba(201, 163, 95, 0.10) 0%, transparent 58%),
-    linear-gradient(158deg, #0d1113 0%, #080b0d 54%, #090a09 100%);
+    radial-gradient(ellipse at 24% 16%, rgba(242, 200, 121, 0.16) 0%, rgba(201, 163, 95, 0.05) 38%, transparent 66%),
+    radial-gradient(ellipse at 76% 84%, rgba(122, 154, 116, 0.10) 0%, transparent 58%),
+    linear-gradient(158deg, #12110d 0%, #0a0a08 54%, #090a08 100%);
 }
 
 .world-veil-nature {
@@ -578,10 +584,10 @@ html.lenis body {
   }
 }
 
+/* The 120s seal rotation is three degrees a minute on an 845x921 surface —
+   invisible, but it never stops compositing. The seal stays, the spin goes. */
 .animate-seal {
-  animation: seal-spin 120s linear infinite;
   transform-origin: 50% 50%;
-  will-change: transform;
 }
 
 /* ------------------------------------------------------------------ */
@@ -750,135 +756,96 @@ html.lenis body {
 .fr-flash {
   opacity: 0;
   background: radial-gradient(
-    circle at 50% 48%,
-    rgba(230, 250, 255, 0.98) 0%,
-    rgba(180, 236, 255, 0.9) 10%,
-    rgba(124, 197, 230, 0.58) 27%,
-    rgba(34, 211, 238, 0.2) 47%,
-    transparent 68%
+    circle at 50% 50%,
+    rgba(255, 240, 205, 0.5) 0%,
+    rgba(240, 197, 116, 0.34) 24%,
+    rgba(201, 163, 95, 0.14) 48%,
+    transparent 72%
   );
-  will-change: opacity;
 }
 
 .fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-flash {
-  animation: fr-flash 120ms ease-out both;
+  animation: fr-gold-flash 160ms ease-out both;
 }
 
 /* --- Stage -------------------------------------------------------- */
 
 .fr-stage {
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 52%, rgba(34, 211, 238, 0.09), transparent 56%);
+  background: radial-gradient(ellipse at 50% 52%, rgba(242, 200, 121, 0.07), transparent 58%);
 }
 
 .fr-aura {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(220px, 30vw, 410px);
+  width: clamp(210px, 28vw, 370px);
   aspect-ratio: 1;
   border-radius: 9999px;
   opacity: 0;
-  transform: translate3d(-50%, -50%, 0) scale(0.7);
+  transform: translate3d(-50%, -50%, 0) scale(0.72);
   background: radial-gradient(
     circle,
-    rgba(103, 232, 249, 0.34) 0%,
-    rgba(34, 211, 238, 0.16) 36%,
-    transparent 68%
+    rgba(255, 226, 163, 0.22) 0%,
+    rgba(226, 178, 92, 0.11) 38%,
+    rgba(122, 154, 116, 0.05) 58%,
+    transparent 72%
   );
   will-change: transform, opacity;
 }
 
 .fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-aura,
 .fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-aura,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-aura {
-  animation: fr-aura 680ms ease-out both;
+.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-aura,
+.fr-overlay[data-teleport-state="WORLD_SWITCH"] .fr-aura {
+  animation: fr-aura 720ms ease-out both;
 }
 
-/* --- Trail + electrical streaks ---------------------------------- */
+/* --- Chakra thread + impact ring --------------------------------- */
 
-.fr-trail {
+.fr-thread {
   position: absolute;
   left: 50%;
   top: 0;
-  width: 2px;
+  width: 1px;
   height: 50%;
-  border-radius: 999px;
   opacity: 0;
-  transform: translateX(-50%) scaleY(0);
+  transform: translateX(-50%) scaleY(0.06);
   transform-origin: top center;
   background: linear-gradient(
     to bottom,
-    rgba(34, 211, 238, 0) 0%,
-    rgba(103, 232, 249, 0.45) 58%,
-    rgba(103, 232, 249, 0.95) 100%
+    rgba(242, 200, 121, 0) 0%,
+    rgba(242, 200, 121, 0.26) 56%,
+    rgba(255, 232, 176, 0.72) 94%,
+    rgba(255, 232, 176, 0) 100%
   );
   will-change: transform, opacity;
 }
 
-.fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-trail,
-.fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-trail,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-trail {
-  animation: fr-trail 680ms ease-out both;
+.fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-thread,
+.fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-thread,
+.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-thread,
+.fr-overlay[data-teleport-state="WORLD_SWITCH"] .fr-thread {
+  animation: fr-thread 720ms ease-out both;
 }
 
-.fr-streak {
+.fr-ring {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 2px;
-  border-radius: 999px;
+  width: clamp(120px, 15vw, 200px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 232, 176, 0.45);
+  border-radius: 9999px;
   opacity: 0;
-  background: linear-gradient(to top, transparent, rgba(103, 232, 249, 0.85), transparent);
-}
-
-.fr-streak-a {
-  height: 24vh;
-  transform: translate3d(-86px, -9vh, 0) rotate(18deg);
-}
-
-.fr-streak-b {
-  height: 19vh;
-  transform: translate3d(84px, -5vh, 0) rotate(-16deg);
-}
-
-.fr-streak-c {
-  height: 13vh;
-  transform: translate3d(-40px, -14vh, 0) rotate(30deg);
-}
-
-.fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-streak,
-.fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-streak,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-streak {
-  animation: fr-streak 680ms ease-out both;
-}
-
-/* --- Lightning cage ---------------------------------------------- */
-
-.fr-lightning-wrap {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: clamp(240px, 34vw, 430px);
-  aspect-ratio: 480 / 560;
-  transform: translate3d(-50%, -50%, 0);
-  color: #67e8f9;
-}
-
-.fr-lightning {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  opacity: 0;
-  transform: scale(0.84);
+  transform: translate3d(-50%, -50%, 0) scale(0.42);
   will-change: transform, opacity;
 }
 
-.fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-lightning,
-.fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-lightning,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-lightning {
-  animation: fr-bolt 680ms ease-in-out both;
+.fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-ring,
+.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-ring,
+.fr-overlay[data-teleport-state="WORLD_SWITCH"] .fr-ring {
+  animation: fr-ring 560ms ease-out both;
 }
 
 /* --- Impact seal -------------------------------------------------- */
@@ -887,10 +854,10 @@ html.lenis body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(148px, 18vw, 250px);
+  width: clamp(132px, 17vw, 230px);
   aspect-ratio: 1;
   transform: translate3d(-50%, -50%, 0);
-  color: #67e8f9;
+  color: #f0cf8f;
 }
 
 .fr-seal {
@@ -902,8 +869,9 @@ html.lenis body {
 }
 
 .fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-seal,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-seal {
-  animation: fr-seal 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-seal,
+.fr-overlay[data-teleport-state="WORLD_SWITCH"] .fr-seal {
+  animation: fr-seal 620ms cubic-bezier(0.24, 0.72, 0.32, 1) both;
 }
 
 /* --- Kunai -------------------------------------------------------- */
@@ -912,7 +880,7 @@ html.lenis body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(66px, 4.6vw, 78px);
+  width: clamp(58px, 4.2vw, 70px);
   aspect-ratio: 120 / 300;
   transform: translate3d(-50%, -50%, 0);
 }
@@ -924,10 +892,10 @@ html.lenis body {
   border-radius: 9999px;
   opacity: 0;
   background: radial-gradient(
-    ellipse at 50% 42%,
-    rgba(103, 232, 249, 0.24) 0%,
-    rgba(34, 211, 238, 0.09) 46%,
-    transparent 72%
+    ellipse at 50% 44%,
+    rgba(255, 226, 163, 0.2) 0%,
+    rgba(226, 178, 92, 0.09) 46%,
+    transparent 74%
   );
 }
 
@@ -941,7 +909,7 @@ html.lenis body {
 .fr-kunai-sway {
   width: 100%;
   height: 100%;
-  transform-origin: 50% 56%;
+  transform-origin: 50% 54%;
 }
 
 .fr-kunai {
@@ -952,46 +920,54 @@ html.lenis body {
 
 .fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-kunai-descend,
 .fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-kunai-descend,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-kunai-descend {
-  animation: fr-kunai-descent 680ms cubic-bezier(0.32, 0.02, 0.35, 1) both;
+.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-kunai-descend,
+.fr-overlay[data-teleport-state="WORLD_SWITCH"] .fr-kunai-descend {
+  animation: fr-kunai-descent 720ms cubic-bezier(0.3, 0.02, 0.28, 1) both;
 }
 
 .fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-kunai-wrap::before,
 .fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-kunai-wrap::before,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-kunai-wrap::before {
-  animation: fr-kunai-glow 680ms ease-out both;
+.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-kunai-wrap::before,
+.fr-overlay[data-teleport-state="WORLD_SWITCH"] .fr-kunai-wrap::before {
+  animation: fr-kunai-glow 720ms ease-out both;
 }
 
 .fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-kunai-sway,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-kunai-sway {
-  animation: fr-kunai-sway 420ms ease-in-out both;
+.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-kunai-sway,
+.fr-overlay[data-teleport-state="WORLD_SWITCH"] .fr-kunai-sway {
+  animation: fr-kunai-sway 520ms ease-in-out both;
 }
 
-/* --- Particles ---------------------------------------------------- */
+/* --- Embers ------------------------------------------------------- */
 
-.fr-particles {
+.fr-embers {
   position: absolute;
   left: 50%;
   top: 50%;
   width: 0;
   height: 0;
+  --fr-spread: 1;
 }
 
-.fr-particle {
+.fr-ember {
   position: absolute;
   left: 0;
   top: 0;
   border-radius: 9999px;
-  background: #67e8f9;
-  box-shadow: 0 0 8px 1px rgba(34, 211, 238, 0.7);
   opacity: 0;
-  will-change: transform, opacity;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 190, 0.95) 0%,
+    rgba(233, 180, 92, 0.55) 46%,
+    rgba(233, 180, 92, 0) 72%
+  );
 }
 
-.fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-particle,
-.fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-particle,
-.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-particle {
-  animation: fr-particle 680ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+.fr-overlay[data-teleport-state="KUNAI_DESCENT"] .fr-ember,
+.fr-overlay[data-teleport-state="SEAL_ACTIVATION"] .fr-ember,
+.fr-overlay[data-teleport-state="TELEPORT_FLASH"] .fr-ember,
+.fr-overlay[data-teleport-state="WORLD_SWITCH"] .fr-ember {
+  animation: fr-ember 720ms cubic-bezier(0.32, 0.6, 0.2, 1) both;
   animation-delay: var(--fr-delay, 0ms);
 }
 
@@ -1004,143 +980,150 @@ html.lenis body {
   100% { opacity: 0; }
 }
 
-@keyframes fr-aura {
-  0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.7); }
-  18% { opacity: 0.62; }
-  56% { opacity: 0.86; }
-  100% { opacity: 0.74; transform: translate3d(-50%, -50%, 0) scale(1.08); }
-}
-
-@keyframes fr-trail {
-  0% { opacity: 0; transform: translateX(-50%) scaleY(0.08); }
-  12% { opacity: 0.85; }
-  42% { opacity: 0.7; transform: translateX(-50%) scaleY(1); }
-  68% { opacity: 0.22; }
-  100% { opacity: 0; transform: translateX(-50%) scaleY(1); }
-}
-
-@keyframes fr-streak {
-  0%, 8% { opacity: 0; }
-  22% { opacity: 0.62; }
-  54% { opacity: 0.34; }
-  78% { opacity: 0.5; }
+@keyframes fr-gold-flash {
+  0% { opacity: 0; }
+  30% { opacity: 0.72; }
   100% { opacity: 0; }
 }
 
-@keyframes fr-bolt {
-  0% { opacity: 0; transform: scale(0.84); }
-  16% { opacity: 0.34; }
-  34% { opacity: 0.78; transform: scale(0.94); }
-  54% { opacity: 0.46; }
-  70% { opacity: 0.95; transform: scale(1.02); }
-  100% { opacity: 0.82; transform: scale(1.04); }
+@keyframes fr-aura {
+  0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.72); }
+  22% { opacity: 0.5; }
+  62% { opacity: 0.62; }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(1.04); }
+}
+
+@keyframes fr-thread {
+  0% { opacity: 0; transform: translateX(-50%) scaleY(0.06); }
+  16% { opacity: 0.7; }
+  52% { opacity: 0.5; transform: translateX(-50%) scaleY(0.98); }
+  78% { opacity: 0.16; }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1); }
+}
+
+@keyframes fr-ring {
+  0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.42); }
+  24% { opacity: 0.5; }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(2.1); }
 }
 
 @keyframes fr-seal {
-  0% { opacity: 0; transform: scale(0.62) rotate(-10deg); }
-  24% { opacity: 0.92; }
-  68% { opacity: 0.78; transform: scale(1.02) rotate(-2deg); }
-  100% { opacity: 0; transform: scale(1.12) rotate(4deg); }
+  0% { opacity: 0; transform: rotate(-8deg) scale(0.66); }
+  26% { opacity: 0.46; }
+  62% { opacity: 0.34; transform: rotate(4deg) scale(1); }
+  100% { opacity: 0; transform: rotate(11deg) scale(1.05); }
 }
 
 @keyframes fr-kunai-descent {
   0% {
     opacity: 0;
-    transform: translate3d(0, -58vh, 0) rotate(-9deg) scale(1.03);
+    transform: translate3d(0, -36vh, 0) rotate(-6deg) scale(0.94);
   }
-  10% { opacity: 1; }
-  42% {
+  20% { opacity: 1; }
+  46% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(1.6deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(1.2deg) scale(1.004);
   }
-  50% { transform: translate3d(0, 0, 0) rotate(0.8deg) scale(1); }
+  58% { transform: translate3d(0, 0, 0) rotate(0.3deg) scale(1); }
+  82% { opacity: 1; transform: translate3d(0, 2px, 0) rotate(0deg) scale(1); }
   100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) rotate(-0.5deg) scale(0.985);
   }
 }
 
 @keyframes fr-kunai-glow {
   0% { opacity: 0; }
-  22% { opacity: 0.55; }
-  56% { opacity: 0.9; }
-  100% { opacity: 0.8; }
+  26% { opacity: 0.44; }
+  70% { opacity: 0.6; }
+  100% { opacity: 0; }
 }
 
 @keyframes fr-kunai-sway {
   0% { transform: rotate(0deg) translate3d(0, 0, 0); }
-  48% { transform: rotate(-1.8deg) translate3d(0, -4px, 0); }
-  100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  46% { transform: rotate(-0.9deg) translate3d(0, -3px, 0); }
+  100% { transform: rotate(0.15deg) translate3d(0, 1px, 0); }
 }
 
-@keyframes fr-particle {
+@keyframes fr-ember {
   0% {
     opacity: 0;
-    transform: translate3d(var(--fr-x), var(--fr-y), 0) scale(0.55);
+    transform: translate3d(
+        calc(var(--fr-x, 0px) * var(--fr-spread, 1)),
+        calc(var(--fr-y, 0px) * var(--fr-spread, 1)),
+        0
+      )
+      scale(0.6);
   }
-  22% { opacity: 0.9; }
-  64% { opacity: 0.55; }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.16);
-  }
+  24% { opacity: var(--fr-o, 0.5); }
+  70% { opacity: calc(var(--fr-o, 0.5) * 0.45); }
+  100% { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.22); }
 }
 
 /* --- Responsive --------------------------------------------------- */
 
 @media (max-width: 1023px) {
-  .fr-lightning-wrap {
-    width: clamp(230px, 44vw, 340px);
+  .fr-seal-wrap {
+    width: clamp(126px, 26vw, 200px);
   }
 
-  .fr-seal-wrap {
-    width: clamp(140px, 30vw, 220px);
+  .fr-aura {
+    width: min(70vw, 340px);
+  }
+
+  .fr-embers {
+    --fr-spread: 0.78;
   }
 }
 
 @media (max-width: 640px) {
   .fr-kunai-wrap {
-    width: 56px;
-  }
-
-  .fr-lightning-wrap {
-    width: min(78vw, 300px);
+    width: 50px;
   }
 
   .fr-aura {
-    width: min(74vw, 300px);
+    width: min(68vw, 280px);
   }
 
   .fr-seal-wrap {
-    width: min(42vw, 180px);
+    width: min(38vw, 150px);
   }
 
-  .fr-trail {
-    width: 1.5px;
+  .fr-ring {
+    width: min(54vw, 210px);
   }
 
-  /* Fewer particles and a single streak on small screens. */
-  .fr-particle:nth-child(n + 7) {
+  /* Three embers are plenty at phone size. */
+  .fr-ember:nth-child(n + 4) {
     display: none;
   }
+}
 
-  .fr-streak-b,
-  .fr-streak-c {
-    display: none;
+/* Short landscape phones: keep the weapon inside the visible band. */
+@media (max-height: 600px) {
+  .fr-kunai-wrap {
+    width: 44px;
   }
 
-  .fr-streak-a {
-    height: 18vh;
-    transform: translate3d(-54px, -9vh, 0) rotate(18deg);
+  .fr-seal-wrap {
+    width: min(28vw, 128px);
+  }
+
+  .fr-aura {
+    width: min(52vh, 250px);
+  }
+
+  .fr-thread {
+    height: 44%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fr-streak,
-  .fr-particle,
+  .fr-ember,
   .fr-aura,
-  .fr-trail,
-  .fr-lightning {
+  .fr-thread,
+  .fr-ring,
+  .fr-seal {
     opacity: 0;
   }
 }
@@ -11270,10 +11253,16 @@ p {
    ========================================================================= */
 
 @media (max-width: 1023px) {
+  /* Kept for documentation: all three loops are now static at every size. */
   .animate-seal,
   .about-drift,
   .valley-mist {
     animation: none;
+    will-change: auto;
+  }
+
+  /* Sand grains are a few pixels wide; the hint costs a layer per grain. */
+  .bw-mote {
     will-change: auto;
   }
 }

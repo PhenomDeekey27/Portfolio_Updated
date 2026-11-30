@@ -76,7 +76,10 @@ export default function Skills() {
                   }`}
                 >
                   {/* scroll surface */}
-                  <div className="relative overflow-hidden border border-gold/25 bg-[#0d1a12]/78 p-6 shadow-[0_18px_60px_rgba(0,0,0,0.45)] backdrop-blur-sm sm:p-8">
+                  {/* No backdrop-filter: a live blur behind these four large
+                      records is recomputed on every scroll frame. At 0.85
+                      opacity the parchment reads the same. */}
+                  <div className="relative overflow-hidden border border-gold/25 bg-[#0d1a12]/85 p-6 shadow-[0_18px_60px_rgba(0,0,0,0.45)] sm:p-8">
                     {/* parchment edge lines */}
                     <span
                       aria-hidden="true"

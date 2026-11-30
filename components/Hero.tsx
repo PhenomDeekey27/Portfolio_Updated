@@ -302,7 +302,7 @@ export default function Hero() {
 
               <div className="group absolute inset-0 overflow-hidden border border-bone/15 bg-graphite">
                 <Image
-                  src="/assets/Profile.png"
+                  src="/assets/Profile.webp"
                   alt="Portrait of Kasthuri Rangan"
                   fill
                   loading="eager"

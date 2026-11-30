@@ -74,7 +74,7 @@ async def main():
               state: document.querySelector('[data-teleport-state]')?.getAttribute('data-teleport-state') ?? null,
               kunai: !!document.querySelector('.fr-kunai'),
               kunaiWrap: !!document.querySelector('.fr-kunai-wrap'),
-              particles: document.querySelectorAll('.fr-particle').length,
+              particles: document.querySelectorAll('.fr-ember').length,
               flash: !!document.querySelector('.fr-flash'),
               veil: !!document.querySelector('.world-veil-raijin'),
             })"""

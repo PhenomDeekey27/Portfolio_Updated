@@ -59,7 +59,9 @@ export default function Reveal({ children, className, delay = 0, as = "div" }: R
         opacity: visible ? 1 : 0,
         transform: visible ? "translate3d(0,0,0)" : "translate3d(0,18px,0)",
         transition: `opacity 700ms cubic-bezier(0.22,1,0.36,1) ${delay}ms, transform 700ms cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
-        willChange: settled ? "auto" : "opacity, transform",
+        // Only hint while the reveal is actually pending. Every un-revealed
+        // block used to hold a compositor layer for the life of the page.
+        willChange: visible && !settled ? "opacity, transform" : "auto",
       }}
       onTransitionEnd={() => setSettled(true)}
     >
